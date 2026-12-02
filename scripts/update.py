@@ -4,7 +4,7 @@ Queries the GitHub releases API for migneh/Ultron, compares the latest release
 tag against the local version, and if newer, applies the update.
 
 Usage:
-    python scripts/update.py [--check-only] [--force] [--json]
+    python scripts/update.py [--check-only] [--dry-run] [--force] [--json]
 """
 
 from __future__ import annotations
@@ -157,6 +157,23 @@ class Updater:
             "release": release,
         }
 
+    def dry_run(self) -> dict[str, Any]:
+        """Report what an update would do, without applying anything."""
+        check = self.check_update()
+        mode = self.detector.detect()
+        plans = {
+            "editable": ["git pull --ff-only", f"{sys.executable} scripts/setup_environment.py"],
+            "source": ["git pull --ff-only", f"{sys.executable} scripts/setup_environment.py"],
+            "package": [f"{sys.executable} -m pip install --upgrade git+https://github.com/{REPO_OWNER}/{REPO_NAME}.git"],
+        }
+        return {
+            **check,
+            "install_mode": mode,
+            "would_apply": check["update_available"],
+            "planned_commands": plans.get(mode, plans["source"]),
+            "applied": False,
+        }
+
     def apply_update(self, force: bool = False) -> dict[str, Any]:
         """Apply the update if available."""
         check = self.check_update()
@@ -250,6 +267,7 @@ class Updater:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-only", action="store_true", help="Only check for updates, do not apply")
+    parser.add_argument("--dry-run", action="store_true", help="Preview the update that would be applied, without applying it")
     parser.add_argument("--force", action="store_true", help="Force update even if up to date")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     args = parser.parse_args(argv)
@@ -259,6 +277,20 @@ def main(argv: list[str] | None = None) -> int:
         comparer = VersionComparer()
         detector = InstallModeDetector()
         updater = Updater(checker, comparer, detector)
+
+        if args.dry_run:
+            result = updater.dry_run()
+            if args.json:
+                print(json.dumps(result, indent=2))
+            else:
+                print(f"Local {result['local_version']} -> remote {result['remote_version']} (install mode: {result['install_mode']})")
+                if result["would_apply"]:
+                    print(f"Would update to {result['remote_version']} via {result['release']['html_url']}:")
+                    for cmd in result["planned_commands"]:
+                        print(f"  $ {cmd}")
+                else:
+                    print("Up to date; nothing would be applied.")
+            return 2 if result["would_apply"] else 0
 
         if args.check_only:
             result = updater.check_update()

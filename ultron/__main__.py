@@ -24,6 +24,7 @@ def main(argv=None):
     update.add_argument("--check-only", action="store_true", help="only check for updates, do not apply")
     update.add_argument("--force", action="store_true", help="force update even if up to date")
     update.add_argument("--json", action="store_true", help="machine-readable JSON output")
+    update.add_argument("--dry-run", action="store_true", help="preview the update that would be applied, without applying it")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         from ultron.core.diagnostics import inspect
@@ -57,14 +58,16 @@ def main(argv=None):
         return
     if args.command == "update":
         import sys
-        # Call the update script's main function
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        # Add the repo root (not scripts/) so `scripts.update` imports from any cwd
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from scripts.update import main as update_main
         update_args = []
         if args.check_only:
             update_args.append("--check-only")
         if args.force:
             update_args.append("--force")
+        if args.dry_run:
+            update_args.append("--dry-run")
         if args.json:
             update_args.append("--json")
         return update_main(update_args)

@@ -43,3 +43,8 @@ desktop.ini
 logs/
 downloads/
 screenshots/
+
+# ── Claude Code / agent tooling (local only, never committed) ────
+.claude/
+.claude-flow/
+reports/MERGED_REPORT.md
