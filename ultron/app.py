@@ -3425,13 +3425,15 @@ class UltronLive:
 # Ultron alias
 UltronLive = UltronLive
 
-def main():
+def main(open_settings: bool = False):
     from ultron.core.background_jobs import get_service
     try:
         get_service()  # acquire journal ownership/reconcile old jobs; never replay
     except Exception:
         print("[Jobs] Journal unavailable; background job admission may be blocked.")
     ui = UltronUI(str(ASSETS_DIR / "ultron_avatar.png"))
+    if open_settings:
+        ui.open_settings()
 
     def runner():
         ui.wait_for_api_key()

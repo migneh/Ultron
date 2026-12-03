@@ -1,6 +1,6 @@
 @echo off
-REM ultron-wake-config.cmd — Windows wrapper for `python -m ultron wake-config`
-REM Finds the correct Python interpreter and forwards all arguments.
+REM Legacy alias: open the assistant GUI settings for wake-word configuration.
+REM Finds Python and opens GUI settings (legacy alias; ignores arguments).
 
 setlocal enabledelayedexpansion
 
@@ -24,6 +24,6 @@ if "%PY_CMD%"=="" (
     )
 )
 
-REM Run the module with all passed arguments
-%PY_CMD% -m ultron wake-config %*
+REM Open the assistant's GUI settings
+%PY_CMD% -m ultron settings
 exit /b %ERRORLEVEL%

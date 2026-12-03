@@ -62,10 +62,11 @@ def test_home_override_independent_of_working_directory(tmp_path):
     assert not home.exists()  # resolving paths never creates deployment files
 
 
-def test_legacy_launcher_help_does_not_start_desktop(tmp_path):
+def test_legacy_launcher_help_lists_supported_cli_without_starting_desktop(tmp_path):
     result = subprocess.run([sys.executable, str(ROOT / "main.py"), "--help"],
                             cwd=tmp_path, capture_output=True, text=True, check=True)
-    assert "wake-config" in result.stdout
+    assert "settings" in result.stdout
+    assert "wake-config" not in result.stdout
 
 
 def test_shortcut_and_new_schedule_sources_use_module_launches():

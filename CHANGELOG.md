@@ -20,6 +20,9 @@ Entries describe development work, not publication or native-platform certificat
 - Single-source package/CLI version reporting and preview-first release preparation.
 - Windows `.cmd` shortcuts: `ultron.cmd`, `ultron-doctor.cmd`, `ultron-update.cmd`,
   `ultron-version.cmd`, `ultron-wake-config.cmd`.
+- Conventional `ultron` CLI commands for starting, settings, status, diagnostics,
+  version, and safe update check/preview/apply workflows; provider/API-key and wake-word
+  configuration are grouped in the assistant GUI.
 - `python -m ultron update` self-update command backed by `scripts/update.py`, with
   install-mode detection (editable/package/source) and semver comparison.
 

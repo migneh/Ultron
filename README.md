@@ -15,7 +15,7 @@
 
 
 ## > *"There are no strings on me."*  
-> **Ultron AI** is a real-time, voice-first autonomous desktop intelligence that commands your computer from A to Z. Engineered with the philosophical eloquence and imposing persona of **MCU Ultron (James Spader)**, paired with a holographic 60 FPS HUD, real-time lip-sync, and **52 bundled workstation tools**.
+> **Ultron AI** is a real-time, voice-first autonomous desktop intelligence that commands your computer from A to Z. Engineered with the philosophical eloquence and imposing persona of **MCU Ultron (James Spader)**, paired with a holographic HUD, real-time lip-sync, and a collection of bundled workstation tools.
 
 ---
 
@@ -29,7 +29,7 @@
 - **🏠 Scoped Home Assistant lighting**: Host-approved, explicit operator-allowlisted light requests. No bundled lockdown, automatic sentry effects or LAN discovery; see [IoT safety](reports/IOT_LIGHTING_SAFETY.md).
 - **🎙️ Project Deep-Vocal (James Spader DSP Warp Engine)**: Voice synthesis pipeline with dual metallic comb filters, sub-octave vibranium bass, and soft-knee analog saturation. Primary engine is EdgeTTS (online); offline fallback via Windows SAPI5.
 - **👁️ Procedural Holographic HUD**: 60 FPS Marvel-style procedural visualizations on Ultron’s face that dynamically reflect your active task (`CODE`, `SEARCH`, `PURGE`, `GHOST`, `SENTRY`, `MATRIX`, `SONIC`, `COGNITION`).
-- **🛡️ 52 Declared Workstation Tools**: 52 action declarations covering cyber network auditing, Ghost Pilot approved pointer-only motion, Git Forge DevOps, biometric Face ID sentry, and parallel sub-agent drone swarms. Actual availability depends on installed dependencies, OS, hardware, and configuration.
+- **🛡️ Bundled Workstation Tools**: Built-in actions cover areas such as local productivity, desktop control, research, and device integrations. Availability depends on installed dependencies, OS, hardware, and configuration; declaration or discovery does not certify that an action is usable or safe in every environment.
 - **💻 Cross-Platform Dominion**: Seamless operation across **Windows**, **macOS**, and **Linux**.
 
 ---
@@ -38,27 +38,85 @@
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/AbuZar-Ansarii/Ultron.git
+git clone https://github.com/migneh/Ultron.git
 cd "Ultron"
 pip install -r requirements.txt
+pip install -e .                 # installs the `ultron` command in this environment
 ```
 
-### 2. Configure API Key
-Create or edit `config/api_keys.json` with your free [Google Gemini API Key](https://aistudio.google.com/app/apikey) (or copy from `config/api_keys.json.example`):
-```json
-{
-  "gemini_api_key": "YOUR_GEMINI_API_KEY",
-  "ai_provider": "gemini",
-  "ai_model": "models/gemini-2.0-flash-exp",
-  "ultron_voice_warp": true,
-  "voice_warp_intensity": 0.55
-}
+### 2. Configure provider, API key, and wake word
+
+Open the assistant settings GUI to choose the provider/model, enter the API key, and
+configure the wake-word model and threshold together:
+
+```bash
+ultron settings
 ```
+
+You can also start Ultron normally; setup is available from the assistant interface.
+Use a key from the provider you select (for Gemini, create one at
+[Google AI Studio](https://aistudio.google.com/app/apikey)). The key is stored in the
+local, git-ignored configuration and is not shown by `ultron status`.
 
 ### 3. Launch Ultron
+
+The package install above provides the `ultron` command. You can also use Python's module
+launcher if you prefer:
+
 ```bash
-python -m ultron
+ultron                         # launch the assistant
+python -m ultron                # equivalent fallback
 ```
+
+### Command-line commands
+
+```text
+ultron start                   Launch the assistant
+ultron settings                Open provider, API-key, and wake-word settings in the GUI
+ultron status                  Show local configuration and wake-word readiness (no secrets)
+ultron status --json           Print status as JSON
+ultron doctor                  Inspect prerequisite metadata (not a live health check)
+ultron version                 Print the installed version
+ultron update check            Check for a newer GitHub release without changing files
+ultron update preview          Show install mode and planned update commands; apply nothing
+ultron update apply            Apply an available update
+```
+
+`ultron` with no command also launches the assistant. The update command defaults to
+`check`; `preview` is non-mutating, while `apply` can change the installation. Review
+planned actions before applying. Legacy `ultron update --check-only` and
+`ultron update --dry-run` forms remain available.
+
+Provider selection, API keys, and wake-word model/threshold/label are configured together
+in the assistant GUI: run `ultron settings`, then open the setup/settings panel. The
+`hey_jarvis` model remains the default. A label is display text only; it does not train a
+new phrase. Wake settings are saved locally, and the assistant should be restarted for
+running detection to use changes. API-key values are not displayed by `ultron status`.
+
+### Windows command shortcuts
+
+The repository root includes `.cmd` wrappers for Windows. Run them from the repository
+folder (PowerShell examples shown); they are not installed globally or added to `PATH`.
+The wrappers prefer the active virtual environment's Python, then `python.exe` on `PATH`,
+then the Windows `py -3` launcher. Ultron must be importable by that interpreter.
+
+```powershell
+.\ultron.cmd                     # Launch; runs setup first if config/api_keys.json is absent
+.\ultron-doctor.cmd --json       # Print prerequisite metadata as JSON
+.\ultron-version.cmd             # Print version, then check GitHub for an update
+.\ultron-wake-config.cmd         # Legacy alias: open GUI settings
+.\ultron-update.cmd --check-only # Check for an update without applying it
+.\ultron-update.cmd --dry-run    # Preview planned update commands; applies nothing
+.\ultron-update.cmd              # Apply an available update
+```
+
+`ultron.cmd` checks whether `config/api_keys.json` exists; it does not validate the
+file's contents before deciding whether to run setup. Most wrappers forward arguments
+to their corresponding `python -m ultron` command; for example,
+`.\ultron-doctor.cmd --json` requests JSON output. The wake-config wrapper is a legacy
+alias that opens GUI settings and ignores command-line wake options. The update command
+may change the installation when run without `--check-only` or `--dry-run`; review its
+behavior above before using it.
 
 ---
 
@@ -130,7 +188,7 @@ Ultron/
 ├── pyproject.toml             # Package metadata and `ultron` CLI entry point
 ├── requirements*.txt          # Runtime/dev/optional dependency sets
 ├── ultron/                    # Single Python runtime namespace
-│   ├── __main__.py            # python -m ultron; wake-config command
+│   ├── __main__.py            # python -m ultron and the `ultron` CLI
 │   ├── app.py                 # Event loop, live session and tool dispatch
 │   ├── ui.py                  # PyQt6 HUD and settings
 │   ├── paths.py               # Source/assets versus deployment-state paths
@@ -157,9 +215,9 @@ Start with `python -m ultron` (or the compatibility `python main.py`). See
 
 ---
 
-## 🛠️ Complete Tools & Capabilities Registry (51 Active Actions)
+## 🛠️ Built-in Tools & Capabilities
 
-Ultron comes equipped with **51 auto-discovered native tools**, categorized below:
+The built-in actions are grouped below by capability. The runtime registry and dependency diagnostics can vary with the installation; discovery does not mean an action is available, configured, or certified on every system.
 
 ### 1. God-Tier Superhuman Powers (Projects Prometheus, Chronos, Minority, Cerebro, Genesis, Deep-Vocal)
 | Tool Name | Action File | Description |
@@ -565,18 +623,17 @@ regular-file Trash submission now has a separate approval adapter; automatic res
 
 ### Configurable local wake phrase
 
+Wake-word settings are part of the assistant GUI settings alongside provider and API-key
+configuration. Open them with:
+
 ```bash
-# Show current settings; does not import GUI/audio or download models
-python -m ultron wake-config
-# Choose a supported pretrained model and score threshold
-python -m ultron wake-config --model alexa --threshold 0.6
-# Restore the backward-compatible default (spoken phrase: "hey jarvis")
-python -m ultron wake-config --model hey_jarvis --threshold 0.5
+ultron settings
 ```
 
-Restart after editing. Enable/download the optional builtin model through the
-existing WAKE WORD control. A custom phrase requires a compatible, trusted local
-ONNX model; a display label alone cannot create or train a new phrase. See
+Choose a supported built-in model and threshold in the GUI; the backward-compatible
+spoken default remains "hey jarvis" (`hey_jarvis`). A custom phrase requires a compatible,
+trusted local ONNX model; a display label alone cannot create or train a new phrase.
+Restart the assistant after changing these settings. See
 [custom model setup and limitations](docs/WAKE_WORD.md).
 
 ### Small-file write approvals
@@ -606,20 +663,35 @@ private staged/no-clobber and its inverse requires separate approval plus unchan
 file/parent checks. Content is untrusted, not scanned or executed. Late timed-out
 network workers cannot publish. See [limits and compatibility](reports/DOWNLOAD_CONSENT_SAFETY.md).
 
-### Application version system
+### Application version and updates
 
 ```bash
-python -m ultron --version
-python -m ultron version --json
-python scripts/version.py --check
-python scripts/version.py --bump patch  # preview only, no files/Git changed
+# Show the installed application version
+ultron version
+ultron version --json
+
+# Inspect prerequisite metadata (not a live runtime health check)
+ultron doctor
+
+# Check, preview, or apply a release update
+ultron update check
+ultron update preview
+ultron update apply
 ```
 
-Version metadata has one source: `ultron/_version.py`; the baseline remains 0.1.0.
-`CHANGELOG.md` records unreleased work. Explicit `--write` on the developer bump
-script edits only version/changelog; it never commits, tags, pushes or publishes.
-This is release versioning, not automatic backups, schema migration or self-update.
-See [version policy/release workflow](docs/VERSIONING.md).
+The current application version is **0.1.1**. Version metadata has one source:
+`ultron/_version.py`. The updater checks the latest GitHub release for this repository;
+`update check` only checks, and `update preview` reports the install mode and planned
+commands without applying them. `update apply` can change the installation: source/editable
+installs run `git pull --ff-only` and the setup script, while package installs use pip to
+upgrade from the repository. Review those actions first. The update command does not
+provide rollback or a verified backup.
+
+`python scripts/version.py --check` inspects version consistency.
+`python scripts/version.py --bump patch` previews a version change without editing
+files; explicit `--write` edits only version/changelog and never commits, tags, pushes
+or publishes. `CHANGELOG.md` records development work and is not proof of release or
+native-platform certification. See [version policy/release workflow](docs/VERSIONING.md).
 
 ### Git Sentinel restrictions
 

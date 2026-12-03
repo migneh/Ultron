@@ -39,6 +39,76 @@ def test_cli_machine_readable_version(capsys):
     assert json.loads(capsys.readouterr().out) == {"application": "ultron-ai", "version": __version__}
 
 
+def test_cli_status_reports_configuration_without_secrets(tmp_path, monkeypatch, capsys):
+    from ultron.memory import config_manager
+
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    config_file = config_dir / "api_keys.json"
+    config_file.write_text(json.dumps({
+        "os_system": "windows",
+        "ai_provider": "gemini",
+        "ai_model": "test-model",
+        "gemini_api_key": "never-print-this-secret",
+        "wake_word_enabled": True,
+        "wake_word_model": "alexa",
+        "wake_word_threshold": 0.7,
+    }))
+    monkeypatch.setattr(config_manager, "CONFIG_DIR", config_dir)
+    monkeypatch.setattr(config_manager, "CONFIG_FILE", config_file)
+
+    assert main(["status", "--json"]) == 0
+    output = capsys.readouterr().out
+    result = json.loads(output)
+    assert result["provider"] == "gemini"
+    assert result["model"] == "test-model"
+    assert result["configured"] is True
+    assert result["wake_word"]["model"] == "alexa"
+    assert result["wake_word"]["threshold"] == 0.7
+    assert "never-print-this-secret" not in output
+    assert "api_key" not in result
+
+
+def test_cli_settings_opens_gui_settings_overlay(monkeypatch):
+    from types import SimpleNamespace
+
+    calls = []
+    monkeypatch.setitem(sys.modules, "ultron.app", SimpleNamespace(
+        main=lambda **kwargs: calls.append(kwargs) or 0
+    ))
+
+    assert main(["settings"]) == 0
+    assert calls == [{"open_settings": True}]
+
+
+def test_cli_start_explicitly_launches_assistant(monkeypatch):
+    from types import SimpleNamespace
+
+    calls = []
+    monkeypatch.setitem(sys.modules, "ultron.app", SimpleNamespace(
+        main=lambda **kwargs: calls.append(kwargs) or 0
+    ))
+
+    assert main(["start"]) == 0
+    assert calls == [{"open_settings": False}]
+
+
+def test_update_subcommands_are_safe_and_explicit(monkeypatch):
+    import scripts.update
+
+    calls = []
+    monkeypatch.setattr(scripts.update, "main", lambda argv: calls.append(argv) or 0)
+
+    assert main(["update"]) == 0
+    assert main(["update", "preview", "--json"]) == 0
+    assert main(["update", "apply", "--force"]) == 0
+    assert calls == [
+        ["--check-only"],
+        ["--dry-run", "--json"],
+        ["--force"],
+    ]
+
+
 @pytest.mark.parametrize("part,expected", [("patch", "1.2.4"), ("minor", "1.3.0"), ("major", "2.0.0")])
 def test_bump_preview_does_not_write(project, part, expected, capsys):
     before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ultron-ai"
 dynamic = ["version"]
-description = "Voice-first autonomous desktop assistant with a holographic HUD, neural memory graph, and 51 workstation tools."
+description = "Voice-first desktop assistant with a graphical interface, local memory, and configurable tools."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

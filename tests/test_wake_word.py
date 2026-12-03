@@ -136,6 +136,34 @@ def test_custom_setup_never_downloads_all_as_fallback(stored, tmp_path, monkeypa
     assert not ok and "no automatic download" in message
 
 
+def test_gui_assistant_settings_submit_wake_values(monkeypatch):
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PyQt6")
+    from PyQt6.QtWidgets import QApplication
+    from ultron import ui
+
+    monkeypatch.setattr(ui, "_read_full_config", lambda: {})
+    application = QApplication.instance() or QApplication([])
+    overlay = ui.SetupOverlay()
+    submitted = []
+    overlay.done.connect(submitted.append)
+    overlay._key_input.setText("test-only-key")
+    overlay._wake_model_combo.setCurrentIndex(
+        overlay._wake_model_combo.findData("alexa")
+    )
+    overlay._wake_threshold.setValue(0.7)
+    overlay._wake_label_input.setText("alexa")
+
+    overlay._submit()
+
+    assert submitted[0]["wake_word_model"] == "alexa"
+    assert submitted[0]["wake_word_threshold"] == 0.7
+    assert submitted[0]["wake_word_label"] == "alexa"
+    overlay.close()
+    application.quit()
+
+
 def test_detector_loads_exact_model_and_logs_actual_label(tmp_path, monkeypatch):
     fake_provider(tmp_path, monkeypatch)
     calls, logs = [], []
@@ -167,9 +195,13 @@ def test_predictions_match_only_selected_model(scores, detected, monkeypatch):
     assert bool(hits) == detected
 
 
-def test_cli_updates_without_importing_ui(stored, capsys):
+def test_wake_configuration_is_not_exposed_as_a_cli_command(stored, capsys):
     from ultron.__main__ import main
-    main(["wake-config", "--model", "alexa", "--threshold", "0.6"])
-    result = json.loads(capsys.readouterr().out)
-    assert result["wake_word_model"] == "alexa" and result["wake_word_threshold"] == .6
-    assert "ultron.ui" not in sys.modules
+
+    gui_was_loaded = "ultron.ui" in sys.modules
+    with pytest.raises(SystemExit) as error:
+        main(["wake-config", "--model", "alexa", "--threshold", "0.6"])
+    assert error.value.code == 2
+    assert not stored.exists()
+    assert ("ultron.ui" in sys.modules) == gui_was_loaded
+    assert "invalid choice: 'wake-config'" in capsys.readouterr().err

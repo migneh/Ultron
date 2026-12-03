@@ -80,6 +80,7 @@ except Exception as _e:            # noqa: BLE001 - reported, never fatal
 from PyQt6.QtWidgets import (
     QApplication,
     QComboBox,
+    QDoubleSpinBox,
     QFileDialog,
     QFrame,
     QGraphicsScene,
@@ -1828,6 +1829,63 @@ class SetupOverlay(QWidget):
         layout.addWidget(self._url_input)
         layout.addSpacing(6)
 
+        # ── 4. Local wake-word settings ────────────────
+        from ultron.core.wake_word import BUILTIN_MODELS, settings as wake_settings
+        try:
+            selected_wake = wake_settings(cfg)
+        except ValueError:
+            selected_wake = wake_settings({})
+
+        wake_sep = QFrame(); wake_sep.setFrameShape(QFrame.Shape.HLine)
+        wake_sep.setStyleSheet(f"color: {C.BORDER};"); layout.addWidget(wake_sep)
+        layout.addWidget(_lbl("WAKE PHRASE MODEL", 8, color=C.TEXT_DIM,
+                              align=Qt.AlignmentFlag.AlignLeft))
+        self._wake_model_combo = QComboBox()
+        self._wake_model_combo.setStyleSheet(_combo_style)
+        self._wake_model_combo.setFixedHeight(30)
+        for model_id in BUILTIN_MODELS:
+            self._wake_model_combo.addItem(model_id.replace("_", " "), model_id)
+        model_index = self._wake_model_combo.findData(selected_wake.model)
+        self._wake_model_combo.setCurrentIndex(model_index if model_index >= 0 else 0)
+        layout.addWidget(self._wake_model_combo)
+
+        self._wake_custom_input = QLineEdit()
+        self._wake_custom_input.setStyleSheet(_input_style)
+        self._wake_custom_input.setPlaceholderText(
+            "Optional absolute path to a trusted .onnx model"
+        )
+        if selected_wake.model not in BUILTIN_MODELS:
+            self._wake_custom_input.setText(selected_wake.model)
+        wake_path_row = QHBoxLayout()
+        wake_path_row.addWidget(self._wake_custom_input)
+        wake_browse = QPushButton("Browse…")
+        wake_browse.clicked.connect(self._browse_wake_model)
+        wake_path_row.addWidget(wake_browse)
+        layout.addLayout(wake_path_row)
+
+        wake_tuning_row = QHBoxLayout()
+        wake_tuning_row.addWidget(_lbl("DETECTION THRESHOLD", 8,
+                                       color=C.TEXT_DIM,
+                                       align=Qt.AlignmentFlag.AlignLeft))
+        self._wake_threshold = QDoubleSpinBox()
+        self._wake_threshold.setRange(0.01, 1.0)
+        self._wake_threshold.setSingleStep(0.05)
+        self._wake_threshold.setDecimals(2)
+        self._wake_threshold.setValue(selected_wake.threshold)
+        wake_tuning_row.addWidget(self._wake_threshold)
+        layout.addLayout(wake_tuning_row)
+
+        layout.addWidget(_lbl("DISPLAY LABEL (DOES NOT TRAIN A PHRASE)", 8,
+                              color=C.TEXT_DIM, align=Qt.AlignmentFlag.AlignLeft))
+        self._wake_label_input = QLineEdit(selected_wake.label)
+        self._wake_label_input.setStyleSheet(_input_style)
+        layout.addWidget(self._wake_label_input)
+        layout.addWidget(_lbl(
+            "Wake settings take effect after restarting Ultron. "
+            "Labels only change the displayed name.",
+            7, color=C.TEXT_DIM, align=Qt.AlignmentFlag.AlignLeft,
+        ))
+
         # Trigger initial population of model and fields
         self._on_provider_changed()
 
@@ -1918,6 +1976,13 @@ class SetupOverlay(QWidget):
             self._url_lbl.hide()
             self._url_input.hide()
 
+    def _browse_wake_model(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Select trusted ONNX wake model", "", "ONNX models (*.onnx)"
+        )
+        if path:
+            self._wake_custom_input.setText(path)
+
     def _sel(self, key: str):
         self._sel_os = key
         pal = {"windows":(C.PRI,"#001a22"),"mac":(C.ACC2,"#1a1400"),"linux":(C.GREEN,"#001a0d")}
@@ -1958,6 +2023,10 @@ class SetupOverlay(QWidget):
             )
             return
 
+        wake_model = self._wake_custom_input.text().strip() or self._wake_model_combo.currentData()
+        wake_label = self._wake_label_input.text().strip()
+        if not wake_label:
+            wake_label = str(wake_model).replace("_", " ")
         res = {
             "provider": p_key,
             "model": model,
@@ -1965,6 +2034,9 @@ class SetupOverlay(QWidget):
             "base_url": url,
             "os_system": self._sel_os,
             "assistant_name": "Ultron",
+            "wake_word_model": wake_model,
+            "wake_word_threshold": self._wake_threshold.value(),
+            "wake_word_label": wake_label,
         }
         self.done.emit(res)
 
@@ -5714,7 +5786,7 @@ class MainWindow(QMainWindow):
                           f"border-bottom: 1px solid {C.BORDER}; padding-bottom: 4px;")
         lay.addWidget(hdr)
 
-        ai_btn = QPushButton("🤖  AI PROVIDER & MODEL")
+        ai_btn = QPushButton("🤖  AI, API KEY & WAKE SETTINGS")
         ai_btn.setFixedHeight(30)
         ai_btn.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
         ai_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -6630,7 +6702,7 @@ class MainWindow(QMainWindow):
             return
         st = self._wake_state()
         from ultron.core.wake_word import configured_label
-        self._wake_btn.setToolTip("Wake phrase: " + configured_label() + ". Configure with python -m ultron wake-config; restart after changes.")
+        self._wake_btn.setToolTip("Wake phrase: " + configured_label() + ". Configure in Setup → AI, API Key & Wake Settings; restart after changes.")
         _on = f"""
             QPushButton {{ background: #001a08; color: {C.GREEN};
                 border: 1px solid {C.GREEN_D}; border-radius: 3px;
@@ -7244,7 +7316,7 @@ class MainWindow(QMainWindow):
             return
         ov = SetupOverlay(self.centralWidget())
         cw = self.centralWidget()
-        ow, oh = min(500, cw.width() - 30), min(540, cw.height() - 30)
+        ow, oh = min(500, cw.width() - 30), min(700, cw.height() - 30)
         ov.setGeometry(
             (cw.width()  - ow) // 2,
             (cw.height() - oh) // 2,
@@ -7256,9 +7328,17 @@ class MainWindow(QMainWindow):
         self._overlay = ov
 
     def _on_setup_done(self, config_data: dict):
+        was_ready = self._ready
         os.makedirs(CONFIG_DIR, exist_ok=True)
         current = _read_full_config()
         current.update(config_data)
+        from ultron.core.wake_word import settings as wake_settings
+        selected_wake = wake_settings(current)
+        current.update(
+            wake_word_model=selected_wake.model,
+            wake_word_threshold=selected_wake.threshold,
+            wake_word_label=selected_wake.label,
+        )
 
         provider = config_data.get("provider", "gemini")
         model = config_data.get("model", "")
@@ -7306,7 +7386,11 @@ class MainWindow(QMainWindow):
             self._overlay = None
         self._apply_state("LISTENING")
         self._assistant_name = current.get("assistant_name", "Ultron") or "Ultron"
-        self._log.append_log(f"SYS: Initialised. Provider={provider.upper()} ({model}). OS={os_name.upper()}. {self._assistant_name} online.")
+        self._log.append_log(
+            f"SYS: Initialised. Provider={provider.upper()} ({model}). "
+            f"OS={os_name.upper()}. {self._assistant_name} online."
+            + (" Wake-word changes require an assistant restart." if was_ready else "")
+        )
         if getattr(self, "on_ai_provider_change", None):
             self.on_ai_provider_change()
 
@@ -7511,6 +7595,10 @@ class UltronUI:
 
     def write_log(self, text: str):
         self._win._log_sig.emit(text)
+
+    def open_settings(self):
+        """Show the GUI provider, credential, and wake-word settings overlay."""
+        self._win._open_ai_setup()
 
     def wait_for_api_key(self):
         while not self._win._ready:
