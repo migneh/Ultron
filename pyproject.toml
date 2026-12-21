@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ultron-assistant"
+version = "0.1.0"
+description = "Autonomous desktop intelligence with multi-persona switching, cyber security sentry, versioned snapshots, Web Holographic HUD, and Terminal CLI."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.7.0",
+]
+
+[project.scripts]
+ultron = "ultron.cli:main"
