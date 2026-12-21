@@ -58,13 +58,19 @@ class CyberSentry:
                 continue
 
             for title, severity, pattern in SECRET_SCAN_REGEXES:
-                if pattern.search(content):
+                for match in pattern.finditer(content):
+                    line_start = content.rfind("\n", 0, match.start()) + 1
+                    line_end = content.find("\n", match.end())
+                    line = content[line_start : len(content) if line_end == -1 else line_end]
+                    if "ultron-sentry: ignore" in line:
+                        continue
                     findings.append({
                         "severity": severity,
                         "category": "SECRET_LEAK",
                         "file": rel,
                         "detail": title,
                     })
+                    break
 
         risk_score = 0
         for f in findings:

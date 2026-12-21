@@ -6,6 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from ultron.brain.router import HybridBrainRouter
+from ultron.core.config import StoragePaths
 from ultron.persona.manager import PersonaManager
 from ultron.security.gatekeeper import SafetyGatekeeper
 from ultron.security.redactor import SecretRedactor
@@ -17,9 +18,12 @@ class UltronEngine:
     """Single source of truth for Ultron's runtime state and security pipeline."""
 
     def __init__(self, root_dir: Path | None = None, data_dir: Path | None = None) -> None:
-        self.root_dir = (root_dir or Path.cwd()).resolve()
-        self.data_dir = (data_dir or (self.root_dir / ".ultron")).resolve()
-        self.data_dir.mkdir(parents=True, exist_ok=True)
+        resolved_root = (root_dir or Path.cwd()).resolve()
+        resolved_data = (data_dir or (resolved_root / ".ultron")).resolve()
+        self.paths = StoragePaths(root_dir=resolved_root, data_dir=resolved_data)
+        self.paths.ensure_dirs()
+        self.root_dir = self.paths.root_dir
+        self.data_dir = self.paths.data_dir
 
         self.versioning = VersionManager(self.root_dir, self.data_dir)
         self.personas = PersonaManager(self.versioning.get_active_persona())
