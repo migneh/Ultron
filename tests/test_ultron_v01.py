@@ -9,7 +9,7 @@ from ultron.security.redactor import SecretRedactor
 
 def test_secret_redactor_masks_otp_and_keys():
     redactor = SecretRedactor()
-    res = redactor.redact("my otp is 482910 and key sk-1234567890abcdefghijklmnop")
+    res = redactor.redact("my otp is 482910 and key sk-1234567890abcdefghijklmnop")  # ultron-sentry: ignore
     assert "482910" not in res.sanitized_text
     assert "sk-1234567890" not in res.sanitized_text
     assert res.redacted_count >= 2
@@ -51,7 +51,7 @@ def test_version_snapshot_and_rollback(tmp_path: Path):
 
 def test_cyber_sentry_detects_env_and_secret(tmp_path: Path):
     (tmp_path / "clean.py").write_text("print('ok')\n", encoding="utf-8")
-    (tmp_path / ".env").write_text("API_KEY=ghp_1234567890abcdefghij12345\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("API_KEY=ghp_1234567890abcdefghij12345\n", encoding="utf-8")  # ultron-sentry: ignore
     engine = UltronEngine(root_dir=tmp_path, data_dir=tmp_path / ".ultron")
     report = engine.sentry.scan()
     assert report["findings_count"] >= 2
