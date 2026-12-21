@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Ultron — Autonomous Desktop Intelligence</title>
+  <desc id="desc">Dark metallic banner with crimson typography and a geometric neural core emblem. Version 0.1.0, Sentry Core.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="55%" stop-color="#111621"/>
+      <stop offset="100%" stop-color="#190f16"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff3b47" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#ff3b47" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#ff3b47" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wordmark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#c8d0df"/>
+    </linearGradient>
+    <linearGradient id="coreHex" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a1820"/>
+      <stop offset="100%" stop-color="#140f18"/>
+    </linearGradient>
+    <radialGradient id="coreOrb" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffb3b8"/>
+      <stop offset="38%" stop-color="#ff3b47"/>
+      <stop offset="100%" stop-color="#8f111c"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="320" rx="26" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="26" fill="url(#grid)"/>
+  <circle cx="1010" cy="160" r="245" fill="url(#halo)"/>
+  <path d="M 26 319 H 1174" stroke="#ff3b47" stroke-opacity="0.55" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="318" rx="25" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>
+
+  <!-- Left typography -->
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="70" y="78" fill="#ff5d67" font-size="15" font-weight="700" letter-spacing="4.2">AUTONOMOUS DESKTOP INTELLIGENCE</text>
+    <text x="64" y="176" fill="url(#wordmark)" font-size="104" font-weight="800" letter-spacing="10">ULTRON</text>
+    <rect x="70" y="198" width="58" height="4" rx="2" fill="#ff3b47"/>
+    <rect x="134" y="199" width="250" height="2" rx="1" fill="#ffffff" fill-opacity="0.12"/>
+    <text x="70" y="236" fill="#b5bed0" font-size="21" font-weight="400" letter-spacing="0.3">Zero-trust security. Multi-persona control. Local-first state.</text>
+
+    <rect x="70" y="258" width="252" height="36" rx="18" fill="#ff3b47" fill-opacity="0.12" stroke="#ff3b47" stroke-opacity="0.42"/>
+    <circle cx="91" cy="276" r="4.5" fill="#ff3b47"/>
+    <text x="105" y="281" fill="#ff8a91" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" letter-spacing="1.6">v0.1.0 · SENTRY CORE</text>
+  </g>
+
+  <!-- Right geometric neural core -->
+  <g transform="translate(1010 156)">
+    <circle r="122" fill="none" stroke="#ff3b47" stroke-opacity="0.12" stroke-width="1.5"/>
+    <circle r="110" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="3 9"/>
+
+    <circle r="102" fill="none" stroke="#ff3b47" stroke-opacity="0.78" stroke-width="4" stroke-linecap="round" stroke-dasharray="118 42 52 34 218 72" transform="rotate(-90)"/>
+    <circle r="89" fill="none" stroke="#ff3b47" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="28 16 6 16"/>
+
+    <!-- Cardinal ticks -->
+    <g stroke="#ff6b74" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round">
+      <path d="M 0 -126 V -116"/>
+      <path d="M 126 0 H 116"/>
+      <path d="M 0 126 V 116"/>
+      <path d="M -126 0 H -116"/>
+    </g>
+
+    <!-- Outer nodes -->
+    <g fill="#ff3b47">
+      <circle cx="0" cy="-110" r="3.5"/>
+      <circle cx="95" cy="55" r="3.5"/>
+      <circle cx="-95" cy="55" r="3.5"/>
+    </g>
+
+    <polygon points="0,-66 57,-33 57,33 0,66 -57,33 -57,-33" fill="url(#coreHex)" stroke="#ff3b47" stroke-opacity="0.7" stroke-width="2"/>
+    <polygon points="0,-50 43,-25 43,25 0,50 -43,25 -43,-25" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>
+
+    <!-- Neural traces -->
+    <g stroke="#ff3b47" stroke-opacity="0.55" stroke-width="1.8" fill="none">
+      <path d="M 0 -34 V -54"/>
+      <path d="M 29 -17 L 47 -27"/>
+      <path d="M 29 17 L 47 27"/>
+      <path d="M 0 34 V 54"/>
+      <path d="M -29 17 L -47 27"/>
+      <path d="M -29 -17 L -47 -27"/>
+    </g>
+
+    <circle r="26" fill="#ff3b47" fill-opacity="0.22" filter="url(#glow)"/>
+    <circle r="20" fill="url(#coreOrb)"/>
+    <circle cx="-6" cy="-7" r="5" fill="#ffffff" fill-opacity="0.65"/>
+  </g>
+</svg>
